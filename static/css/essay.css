@@ -1,0 +1,220 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #EEF2FF;
+}
+
+.main-content {
+    margin-left: 220px;
+    padding: 24px;
+}
+
+.top-bar {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.page-title {
+    color: #202442;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.timer-box {
+    padding: 10px 18px;
+    background: white;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #5B3DF5;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.05);
+}
+
+.question-navigation {
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.question-indicator {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 16px;
+    background: white;
+    color: #202442;
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.3s;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+}
+
+.question-indicator.active {
+    background: linear-gradient(135deg, #4B1DFF, #7B61FF);
+    color: white;
+}
+
+.question-indicator.answered {
+    background: #DDF8EC;
+    color: #10B981;
+}
+
+.question-card {
+    padding: 24px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.04);
+}
+
+.question-number {
+    margin-bottom: 18px;
+    color: #7D84A2;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.question-text {
+    margin-bottom: 20px;
+    color: #202442;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+/* STYLE BARU KHUSUS UNTUK TEXTAREA ESSAY */
+.essay-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 18px;
+    border: 2px solid #EEF2FF;
+    border-radius: 18px;
+    font-size: 15px;
+    color: #202442;
+    resize: vertical;
+    transition: 0.3s;
+    outline: none;
+    line-height: 1.6;
+}
+
+.essay-textarea:focus {
+    border-color: #5B3DF5;
+    background: #F8F7FF;
+}
+
+.bottom-bar {
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.action-btn {
+    height: 50px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.prev-btn {
+    background: #F5F7FF;
+    color: #5B3DF5;
+}
+
+.next-btn {
+    background: linear-gradient(135deg, #4B1DFF, #7B61FF);
+    color: white;
+    box-shadow: 0 15px 30px rgba(91,61,245,0.25);
+}
+
+.finish-btn {
+    background: linear-gradient(135deg, #10C98F, #1ED8A0);
+    color: white;
+    box-shadow: 0 15px 30px rgba(16,201,143,0.25);
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* MODAL STYLES */
+.modal-content {
+    border: none;
+    border-radius: 30px;
+    padding: 12px;
+}
+
+.modal-header {
+    border: none;
+}
+
+.modal-title {
+    color: #202442;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.modal-desc {
+    color: #7D84A2;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.stats {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.stat-box {
+    padding: 24px;
+    border-radius: 22px;
+    background: #F7F9FF;
+    text-align: center;
+}
+
+.stat-title {
+    margin-bottom: 8px;
+    color: #7D84A2;
+    font-size: 14px;
+}
+
+.stat-number {
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.green {
+    color: #10C98F;
+}
+
+.red {
+    color: #F04444;
+}
+
+.warning-box {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 18px;
+    background: #FFF7E8;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #B78103;
+    font-size: 14px;
+    line-height: 1.8;
+}

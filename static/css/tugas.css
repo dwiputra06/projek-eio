@@ -1,0 +1,455 @@
+/* Custom properties sesuai EIO Design */
+:root {
+    --primary: #5B3DF5;
+    --primary-hover: #4B1DFF;
+    --text-dark: #202442;
+    --text-muted: #7D84A2;
+    --border-color: #E2E8F0;
+    --danger: #F04444;
+    --warning: #F5A623;
+    --success: #10C98F;
+    --bg-light: #F7F9FF;
+}
+
+body {
+    background: #EEF2FF;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* --- HEADER & TABS --- */
+.page-title {
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-dark);
+    margin-bottom: 30px;
+}
+
+.icon-box {
+    width: 42px;
+    height: 42px;
+    background: white;
+    color: var(--primary);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+
+.custom-tabs {
+    display: flex;
+    gap: 30px;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 30px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 10px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: 0.3s;
+}
+
+.tab-btn.active {
+    color: var(--primary);
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 3px 3px 0 0;
+}
+
+/* --- TASK CARD --- */
+.task-card {
+    background: white;
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.02);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid transparent;
+    transition: 0.3s;
+}
+
+.task-card:hover {
+    box-shadow: 0 12px 35px rgba(0,0,0,0.05);
+    transform: translateY(-2px);
+}
+
+.task-card.sulit { border-left-color: var(--danger); }
+.task-card.sedang { border-left-color: var(--warning); }
+.task-card.mudah { border-left-color: var(--success); }
+
+.difficulty-badge {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.sulit .difficulty-badge { color: var(--danger); }
+.sedang .difficulty-badge { color: var(--warning); }
+.mudah .difficulty-badge { color: var(--success); }
+
+.task-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+}
+
+.task-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.time-left {
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--bg-light);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.btn-selesai {
+    background: #E6FAF4;
+    color: var(--success);
+    border: 1px solid #A1EED6;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.btn-selesai:hover {
+    background: var(--success);
+    color: white;
+}
+
+/* --- FORM KANAN --- */
+.form-card {
+    background: white;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.03);
+    border: 1px solid var(--border-color);
+}
+
+.form-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.form-control, .form-select {
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    font-size: 14px;
+    background: var(--bg-light);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91, 61, 245, 0.1);
+    background: white;
+}
+
+.upload-area {
+    border: 2px dashed #CBD5E1;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    background: var(--bg-light);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.upload-area:hover {
+    border-color: var(--primary);
+    background: #F0F2FF;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+    color: white;
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    margin-top: 20px;
+    transition: 0.3s;
+    box-shadow: 0 10px 25px rgba(91,61,245,0.2);
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(91,61,245,0.3);
+}
+
+/* --- ARSIP KALENDER --- */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.calendar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.calendar-nav {
+    display: flex;
+    gap: 16px;
+    color: var(--text-muted);
+}
+
+.calendar-nav i {
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 18px;
+}
+
+.calendar-nav i:hover {
+    color: var(--primary);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.day-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dark);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    transition: 0.2s;
+}
+
+.calendar-day:hover:not(.empty) {
+    background: var(--bg-light);
+}
+
+.calendar-day.active {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Titik biru penanda ada tugas selesai */
+.calendar-day.has-task::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    background-color: var(--primary);
+    border-radius: 50%;
+}
+
+.calendar-day.empty {
+    cursor: default;
+}
+
+/* Detail Arsip Kanan */
+.arsip-history-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.empty-arsip {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-muted);
+}
+
+.d-none-custom {
+    display: none !important;
+}
+/* Menghilangkan kotak putih topbar khusus di halaman Tugas */
+.topbar {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* Sembunyikan sepenuhnya di tampilan Laptop/PC, tapi biarkan di HP untuk tombol menu */
+@media (min-width: 992px) {
+    .topbar {
+        display: none !important;
+    }
+}
+
+/* --- MODAL DETAIL TUGAS --- */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(32, 36, 66, 0.4);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+}
+
+.custom-modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.custom-modal-card {
+    background: white;
+    border-radius: 24px;
+    width: 90%;
+    max-width: 500px;
+    padding: 30px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    transform: translateY(20px);
+    transition: 0.3s ease;
+}
+
+.custom-modal-overlay.show .custom-modal-card {
+    transform: translateY(0);
+}
+
+.modal-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+    margin-bottom: 12px;
+}
+.modal-badge.sulit { background: #FEE2E2; color: var(--danger); }
+.modal-badge.sedang { background: #FEF3C7; color: var(--warning); }
+.modal-badge.mudah { background: #D1FAE5; color: var(--success); }
+
+.modal-task-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+}
+
+.modal-meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+
+.modal-notes-box {
+    background: var(--bg-light);
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--text-dark);
+    border: 1px solid var(--border-color);
+}
+
+.modal-img-preview {
+    width: 100%;
+    border-radius: 14px;
+    margin-top: 8px;
+    border: 1px solid var(--border-color);
+    max-height: 200px;
+    object-fit: cover;
+}
+
+.btn-modal-close {
+    background: var(--text-dark);
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    margin-top: 24px;
+    transition: 0.2s;
+}
+.btn-modal-close:hover {
+    opacity: 0.9;
+}
+
+/* Kursor pointer khusus untuk kartu yang bisa diklik */
+.clickable-card {
+    cursor: pointer;
+}

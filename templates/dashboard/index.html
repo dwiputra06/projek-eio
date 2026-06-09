@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EIO Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: #F5F7FF;
+            overflow-x: hidden;
+        }
+        .dashboard-wrapper {
+            width: 100%;
+            display: flex;
+        }
+        .main-content {
+            width: calc(100% - 220px);
+            margin-left: 220px;
+            padding: 24px;
+        }
+        /* HERO */
+        .top-banner {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+            padding: 28px 30px;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            border-radius: 24px;
+            color: white;
+            box-shadow: 0 10px 28px rgba(91,61,245,0.12);
+        }
+        .top-banner::before {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            right: -80px;
+            top: -80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+        .banner-title {
+            position: relative;
+            margin-bottom: 8px;
+            font-size: 30px;
+            font-weight: 700;
+        }
+        .banner-subtitle {
+            position: relative;
+            max-width: 520px;
+            font-size: 13px;
+            line-height: 1.8;
+            opacity: 0.92;
+        }
+        /* HEADER */
+        .section-header {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title {
+            color: #202442;
+            font-size: 26px;
+            font-weight: 700;
+        }
+        .upload-btn {
+            height: 46px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(91,61,245,0.14);
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        /* GRID */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        /* CARD */
+        .material-card {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            background: white;
+            border-radius: 22px;
+            border: 1px solid #EEF1FF;
+            transition: 0.3s ease;
+            box-shadow: 0 6px 20px rgba(91,61,245,0.05);
+        }
+        .material-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(91,61,245,0.10);
+        }
+        .material-type {
+            width: max-content;
+            margin-bottom: 14px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #FFF1F3;
+            color: #FF4D6D;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .material-date {
+            position: absolute;
+            top: 24px;
+            right: 22px;
+            color: #98A2B3;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .material-title {
+            margin-bottom: 10px;
+            color: #202442;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .material-desc {
+            margin-bottom: 20px;
+            color: #7D84A2;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        /* FOOTER */
+        .material-footer {
+            padding-top: 16px;
+            border-top: 1px solid #EEF1FF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-icon {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 12px;
+            background: #F5F7FF;
+            color: #7380A6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.25s;
+        }
+        .action-icon:hover {
+            background: #5B3DF5;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .learn-btn {
+            height: 40px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(91,61,245,0.14);
+            transition: 0.3s;
+        }
+        .learn-btn:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        /* EMPTY */
+        .empty-state {
+            padding: 60px 30px;
+            background: white;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+        }
+        .empty-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+        }
+        .empty-title {
+            margin-bottom: 10px;
+            color: #202442;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .empty-subtitle {
+            color: #7D84A2;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        /* FLOATING AI */
+        .floating-ai {
+            width: 58px;
+            height: 58px;
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 14px 30px rgba(91,61,245,0.20);
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .floating-ai:hover {
+            transform: scale(1.06);
+            color: white;
+        }
+        @media(max-width: 1200px) {
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        {% include 'components/sidebar.html' %}
+
+        <div class="main-content">
+            <div class="top-banner">
+                <div class="banner-title">Halo, {{ request.user.username }}</div>
+                <div class="banner-subtitle">
+                    Fokus selesaikan materimu hari ini, terus tingkatkan kemampuanmu bersama AI Learning Assistant.
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-title">Daftar Materi</div>
+                <a href="{% url 'upload' %}" class="upload-btn">
+                    <i class="bi bi-plus-lg"></i> Tambah Dokumen
+                </a>
+            </div>
+
+            {% if materials %}
+            <div class="card-grid">
+                {% for material in materials %}
+                <div class="material-card">
+                    <div class="material-type">PDF Document</div>
+                    <div class="material-date">{{ material.created_at|date:"d M Y" }}</div>
+                    <div class="material-title">{{ material.title }}</div>
+                    <div class="material-desc">Modul pembelajaran & evaluasi AI.</div>
+
+                    <div class="material-footer">
+                        <div class="action-group">
+                            <a href="{% url 'material_detail' material.id %}" class="action-icon">
+                                <i class="bi bi-book"></i>
+                            </a>
+                            <a href="{% url 'chatbot' %}" class="action-icon">
+                                <i class="bi bi-chat-dots"></i>
+                            </a>
+                            <a href="{% url 'edit_material' material.id %}" class="action-icon">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'delete_material' material.id %}" class="action-icon" onclick="return confirm('Hapus materi ini?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                        <a href="{% url 'material_detail' material.id %}" class="learn-btn">
+                            Latihan <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <div class="empty-title">Belum Ada Materi</div>
+                <div class="empty-subtitle">
+                    Upload materi pertamamu untuk mulai belajar bersama AI.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{% url 'chatbot' %}" class="floating-ai">
+        <i class="bi bi-robot"></i>
+    </a>
+</body>
+</html>

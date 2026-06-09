@@ -1,0 +1,171 @@
+{% load static %}
+<style>
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 220px;
+        height: 100vh;
+        padding: 22px 16px;
+        background: white;
+        border-right: 1px solid #EEF2FF;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 999;
+        transition: 0.3s;
+    }
+    .logo {
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .logo-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 10px 20px rgba(91,61,245,0.18);
+    }
+    .logo-icon i {
+        font-size: 18px;
+    }
+    .logo-text {
+        color: #202442;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .menu-item {
+        height: 46px;
+        padding: 0 16px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #6C7394;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .menu-item i {
+        font-size: 16px;
+    }
+    .menu-item:hover {
+        background: #F5F7FF;
+        color: #5B3DF5;
+        transform: translateX(2px);
+    }
+    .menu-item.active {
+        background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+        color: white;
+        box-shadow: 0 10px 20px rgba(91,61,245,0.18);
+    }
+    .sidebar-user {
+        padding: 18px 14px;
+        background: #F8F9FF;
+        border-radius: 20px;
+        text-align: center;
+    }
+    .user-avatar {
+        width: 56px;
+        height: 56px;
+        margin: auto auto 14px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 10px 20px rgba(91,61,245,0.18);
+    }
+    .user-name {
+        margin-bottom: 4px;
+        color: #202442;
+        font-size: 16px;
+        font-weight: 700;
+    }
+    .user-email {
+        margin-bottom: 14px;
+        color: #7B819F;
+        font-size: 12px;
+    }
+    .pro-badge {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #5B3DF5;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* CSS RESPONSIVE BIAR GA RUSAK DI HP */
+    @media (max-width: 992px) {
+        .sidebar {
+            transform: translateX(-100%);
+        }
+        .sidebar.show {
+            transform: translateX(0);
+        }
+    }
+</style>
+
+<div class="sidebar" id="sidebarMenu">
+    <div>
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div class="logo-text">EIO Learn</div>
+        </div>
+
+        <div class="menu">
+            <a href="/dashboard/" class="menu-item {% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="bi bi-house-door-fill"></i> Beranda
+            </a>
+            <a href="/dashboard/upload/" class="menu-item {% if '/dashboard/material/' in request.path or '/dashboard/upload/' in request.path %}active{% endif %}">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Upload Materi
+            </a>
+            <a href="/dashboard/chatbot/" class="menu-item {% if '/dashboard/chatbot/' in request.path %}active{% endif %}">
+                <i class="bi bi-robot"></i> EIO AI
+            </a>
+            <a href="/dashboard/tugas/" class="menu-item {% if '/dashboard/tugas/' in request.path %}active{% endif %}">
+                <i class="bi bi-journal-check"></i> Tugas
+            </a>
+            <a href="/dashboard/settings/" class="menu-item {% if '/dashboard/settings/' in request.path %}active{% endif %}">
+                <i class="bi bi-sliders"></i> Pengaturan
+            </a>
+        </div>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="user-avatar">
+            {{ request.user.username|slice:":1"|upper }}
+        </div>
+        <div class="user-name">
+            {{ request.user.username }}
+        </div>
+        <div class="user-email">
+            {{ request.user.email }}
+        </div>
+        <div class="pro-badge">
+            <i class="bi bi-stars"></i> Akun Pro
+        </div>
+    </div>
+</div>

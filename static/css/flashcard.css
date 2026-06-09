@@ -1,0 +1,509 @@
+:root {
+    --primary-purple: #6366f1;
+    --primary-purple-hover: #4f46e5;
+    --danger-red: #ef4444;
+    --success-green: #10b981;
+    --bg-light: #ffffff;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: var(--bg-light);
+    color: var(--text-dark);
+}
+
+.main-content {
+    margin-left: 260px;
+    padding: 40px 60px;
+    min-height: 100vh;
+}
+
+/* ============================================
+   TOP HEADER
+============================================ */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Tombol × sesuai Figma */
+.btn-exit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+.btn-exit:hover {
+    background: #e2e8f0;
+    color: var(--text-dark);
+}
+
+.header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+/* Badge "Kartu X dari Y" di kanan */
+.card-counter {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    padding: 7px 16px;
+    border-radius: 20px;
+    letter-spacing: 0.2px;
+    transition: 0.2s;
+}
+
+/* ============================================
+   FLASHCARD AREA
+============================================ */
+.flashcard-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.flashcard-container {
+    perspective: 1200px;
+    width: 100%;
+    height: 390px;
+    margin-bottom: 36px;
+    cursor: pointer;
+}
+
+.flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+.flashcard-container.is-flipped .flashcard-inner {
+    transform: rotateY(180deg);
+}
+
+.flashcard-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 60px;
+}
+
+/* Sisi Depan (Pertanyaan) */
+.flashcard-front {
+    background: #ffffff;
+    border: 1.5px solid #f1f5f9;
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.06), 0 2px 8px rgba(0,0,0,0.04);
+}
+
+/* Sisi Belakang (Jawaban) */
+.flashcard-back {
+    background: var(--primary-purple);
+    transform: rotateY(180deg);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.25);
+}
+
+.badge-pill {
+    position: absolute;
+    top: 28px;
+    padding: 5px 16px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.flashcard-front .badge-pill {
+    background: #f1f5f9;
+    color: var(--text-muted);
+}
+
+.flashcard-back .badge-pill {
+    background: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.card-text {
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.65;
+    max-width: 92%;
+}
+
+.flashcard-front .card-text { color: var(--text-dark); }
+.flashcard-back .card-text  { color: #ffffff; }
+
+.hint-text {
+    position: absolute;
+    bottom: 28px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.flashcard-front .hint-text { color: #94a3b8; }
+.flashcard-back .hint-text  { color: rgba(255, 255, 255, 0.55); }
+
+/* ============================================
+   ACTION BUTTONS (Lupa / Ingat)
+============================================ */
+.action-buttons {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    justify-content: center;
+    min-height: 52px;
+}
+
+.btn-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 155px;
+    height: 52px;
+    border-radius: 12px;
+    background: white;
+    font-weight: 600;
+    font-size: 15px;
+    border: 1.5px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.btn-lupa { color: var(--danger-red); }
+.btn-lupa:hover {
+    border-color: var(--danger-red);
+    background: #fef2f2;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+}
+
+.btn-ingat { color: var(--success-green); }
+.btn-ingat:hover {
+    border-color: var(--success-green);
+    background: #ecfdf5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+}
+
+/* ---- Tombol "Lihat Hasil Latihan" ---- */
+.btn-see-result {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--success-green);
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.28);
+}
+
+.btn-see-result:hover {
+    background: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(16, 185, 129, 0.36);
+}
+
+/* State: kartu terakhir + sudah dibalik */
+.action-buttons.show-finish .btn-lupa,
+.action-buttons.show-finish .btn-ingat {
+    display: none;
+}
+
+.action-buttons.show-finish .btn-see-result {
+    display: flex;
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   REPORT PAGE
+============================================ */
+.report-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    display: none;
+}
+
+/* "< Laporan Hasil Latihan" sesuai Figma */
+.report-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-decoration: none;
+    margin-bottom: 36px;
+    transition: 0.2s;
+}
+
+.report-back-btn i { font-size: 18px; }
+.report-back-btn:hover { color: var(--primary-purple); }
+
+.report-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 28px;
+    border: 1.5px solid #f1f5f9;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+}
+
+.report-card-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 32px;
+    color: var(--text-dark);
+}
+
+.mastery-section {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+/* Kiri: Persentase + Progress */
+.mastery-left { flex: 1.5; min-width: 260px; }
+
+.mastery-score {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 18px;
+    color: var(--success-green);
+    transition: color 0.3s;
+}
+
+.progress {
+    height: 12px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    width: 100%;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--primary-purple);
+    border-radius: 20px;
+    height: 100%;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Label "Materi Dikuasai" sesuai Figma */
+.mastery-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Kanan: Stat Boxes */
+.mastery-right {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    min-width: 240px;
+}
+
+.stat-box {
+    background: #fafafa;
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.stat-value i { font-size: 20px; }
+
+/* Label "Kartu Ingat" / "Kartu Lupa" sesuai Figma */
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* ============================================
+   REVIEW SECTION
+============================================ */
+.review-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 18px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-dark);
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.review-item {
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+    padding: 20px;
+    border-radius: 16px;
+}
+
+.review-item h6 {
+    color: var(--danger-red);
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+}
+
+.review-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--danger-red);
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    margin-top: 5px;
+}
+
+.review-item p {
+    color: var(--text-dark);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.65;
+}
+
+.empty-state {
+    grid-column: span 2;
+    text-align: center;
+    color: var(--success-green);
+    padding: 28px;
+    font-weight: 500;
+    font-size: 15px;
+}
+
+/* ============================================
+   TOMBOL SELESAI
+============================================ */
+.btn-finish {
+    width: 100%;
+    background: var(--primary-purple);
+    color: white;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    transition: 0.2s;
+}
+
+.btn-finish:hover {
+    background: var(--primary-purple-hover);
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mastery-right {
+        min-width: 100%;
+    }
+
+    .flashcard-container {
+        height: 340px;
+    }
+
+    .card-text {
+        font-size: 18px;
+    }
+}

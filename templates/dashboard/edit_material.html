@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Material & Konten</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+       body {
+    background: #F5F7FF;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.edit-wrapper {
+    width: 100%;
+    max-width: 720px;
+    background: white;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(91,61,245,0.08);
+}
+
+.top-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 28px;
+    box-shadow: 0 10px 20px rgba(91,61,245,0.15);
+}
+
+.page-title {
+    margin-bottom: 8px;
+    text-align: center;
+    color: #202442;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    max-width: 520px;
+    margin: 0 auto 28px;
+    text-align: center;
+    color: #8B93B2;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.form-label {
+    margin-bottom: 10px;
+    color: #202442;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.form-control {
+    border: 2px solid #EEF1FF;
+    border-radius: 16px;
+    padding: 0 18px;
+    background: white;
+    color: #202442;
+    font-size: 16px;
+}
+
+input.form-control {
+    height: 56px;
+}
+
+textarea.form-control {
+    padding: 18px;
+    height: auto;
+}
+
+.info-box {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #F7F8FF;
+    border: 2px solid #EEF1FF;
+}
+
+.info-title {
+    margin-bottom: 6px;
+    color: #202442;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.info-text {
+    color: #8B93B2;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.submit-btn {
+    width: 100%;
+    height: 56px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4B1DFF, #7B61FF);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    box-shadow: 0 10px 20px rgba(91,61,245,0.15);
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+}
+
+.back-btn {
+    width: 100%;
+    height: 52px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 14px;
+    background: #EEF1FF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #5B3DF5;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.back-btn:hover {
+    background: #E3E7FF;
+    color: #5B3DF5;
+}
+
+.cke_chrome {
+    border: 2px solid #EEF1FF !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+    </style>
+</head>
+
+<body>
+    <div class="edit-wrapper">
+        <div class="top-icon">
+            <i class="bi bi-pencil-square"></i>
+        </div>
+
+        <div class="page-title">Edit Materi Pembelajaran</div>
+
+        <div class="page-subtitle">
+            Perbarui nama modul beserta isi teks materinya secara instan menggunakan Rich Text Editor.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="form-label">Nama Modul</label>
+                <input type="text" name="title" class="form-control" value="{{ material.title }}" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Isi Konten Materi</label>
+                <textarea name="content" id="content-editor" class="form-control" rows="10" required>{{ material.ai_summary }}</textarea>
+            </div>
+
+            <div class="info-box">
+                <div class="info-title">Informasi Perubahan</div>
+                <div class="info-text">
+                    Format teks (seperti cetak tebal, daftar poin, atau tautan) yang Anda buat di bawah akan tersimpan secara aman ke dalam database sistem.
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="bi bi-check-circle-fill"></i> Simpan Perubahan
+            </button>
+        </form>
+
+        <a href="{% url 'dashboard' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+        </a>
+    </div>
+
+    <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <script>
+        // Mengubah textarea dengan id 'content-editor' menjadi CKEditor canggih
+        CKEDITOR.replace('content-editor', {
+            height: 300
+        });
+    </script>
+</body>
+</html>

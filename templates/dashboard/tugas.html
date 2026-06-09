@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block welcome_text %}{% endblock %}
+{% block welcome_user %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/tugas.css' %}">
+
+<style>
+    /* Hilangkan kotak putih topbar bawaan */
+    .topbar {
+        background-color: transparent !important;
+        box-shadow: none !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin-bottom: 0 !important;
+    }
+    @media (min-width: 992px) {
+        .topbar { display: none !important; }
+    }
+</style>
+
+<div class="page-title mt-2">
+    <div class="icon-box"><i class="bi bi-calendar-check"></i></div>
+    Smart Scheduler
+</div>
+
+<div class="custom-tabs">
+    <button class="tab-btn active" onclick="switchTab('aktif', this)">Tugas Aktif</button>
+    <button class="tab-btn" onclick="switchTab('arsip', this)">Arsip Tugas <i class="bi bi-lock-fill small ms-1 text-muted"></i></button>
+</div>
+
+<div id="view-aktif" class="row">
+    <div class="col-lg-7 pe-lg-4">
+        <div id="task-list-container">
+            <div class="task-card sulit clickable-card" onclick="openTaskDetail(this)" 
+                 data-title="Proyek UAS Pemrograman Web" 
+                 data-deadline="25 Apr 2026, 23:59" 
+                 data-difficulty="sulit" 
+                 data-notes="Buatlah sebuah aplikasi web dashboard monitoring menggunakan framework Django/Laravel. Wajib responsif dan terkoneksi database!" 
+                 data-image="https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500">
+                <div>
+                    <div class="difficulty-badge">Sulit</div>
+                    <div class="task-title">Proyek UAS Pemrograman Web</div>
+                    <div class="task-meta">
+                        <i class="bi bi-clock"></i> 25 Apr 2026, 23:59 
+                        <span class="ms-2 time-left">Sisa 2 Hari</span>
+                    </div>
+                </div>
+                <button class="btn-selesai" onclick="event.stopPropagation(); markAsDone(this)">Selesai <i class="bi bi-check2"></i></button>
+            </div>
+            
+            <div class="task-card sedang clickable-card" onclick="openTaskDetail(this)"
+                 data-title="Latihan Soal Basis Data Relasional" 
+                 data-deadline="27 Apr 2026, 18:00" 
+                 data-difficulty="sedang" 
+                 data-notes="Kerjakan soal normalisasi database dari 1NF sampai 3NF pada modul halaman 45." 
+                 data-image="">
+                <div>
+                    <div class="difficulty-badge">Sedang</div>
+                    <div class="task-title">Latihan Soal Basis Data Relasional</div>
+                    <div class="task-meta">
+                        <i class="bi bi-clock"></i> 27 Apr 2026, 18:00
+                    </div>
+                </div>
+                <button class="btn-selesai" onclick="event.stopPropagation(); markAsDone(this)">Selesai <i class="bi bi-check2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mt-4 mt-lg-0">
+        <div class="form-card">
+            <div class="form-title">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Tugas Baru
+            </div>
+            <form id="addTaskForm" onsubmit="handleAddTask(event)">
+                <div class="mb-3">
+                    <label class="form-label">Nama Tugas</label>
+                    <input type="text" id="taskName" class="form-control" placeholder="Contoh: Proyek UAS Data Mining" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Tenggat Waktu (Deadline)</label>
+                    <input type="datetime-local" id="taskDeadline" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tingkat Kesulitan</label>
+                    <select id="taskDifficulty" class="form-select">
+                        <option value="mudah">Mudah</option>
+                        <option value="sedang" selected>Sedang</option>
+                        <option value="sulit">Sulit</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Soal / Catatan (Opsional)</label>
+                    <textarea id="taskNotes" class="form-control" rows="3" placeholder="Ketik deskripsi tugas di sini..."></textarea>
+                </div>
+
+                <div class="upload-area mb-3" onclick="document.getElementById('taskFileInput').click()">
+                    <input type="file" id="taskFileInput" accept="image/*" style="display:none" onchange="handleFileSelect(this)">
+                    <i class="bi bi-image fs-4 text-muted mb-2 d-block" id="upload-icon"></i>
+                    <div id="upload-text" style="font-size: 13px; font-weight: 600; color: var(--text-dark);">Lampirkan Gambar Soal</div>
+                    <div id="upload-subtext" style="font-size: 11px; color: var(--text-muted);">Format JPG, PNG (Maks 5MB)</div>
+                </div>
+
+                <button type="submit" class="btn-submit">Tambahkan Tugas</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="view-arsip" class="row d-none-custom">
+    <div class="col-lg-7 pe-lg-4">
+        <div class="form-card mb-4">
+            <div class="calendar-header">
+                <div class="calendar-title" id="calendar-month-year">Bulan 2026</div>
+                <div class="calendar-nav">
+                    <i class="bi bi-chevron-left" onclick="changeMonth(-1)"></i>
+                    <i class="bi bi-chevron-right" onclick="changeMonth(1)"></i>
+                </div>
+            </div>
+            
+            <div class="calendar-grid">
+                <div class="day-name">M</div><div class="day-name">S</div><div class="day-name">S</div>
+                <div class="day-name">R</div><div class="day-name">K</div><div class="day-name">J</div>
+                <div class="day-name">S</div>
+            </div>
+            <div class="calendar-grid" id="calendar-body"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="form-card" style="min-height: 400px;">
+            <h6 class="fw-bold mb-3" id="arsip-date-title" style="color: var(--text-dark);">Detail Riwayat</h6>
+            <div id="arsip-details-container">
+                <div class="empty-arsip">
+                    <i class="bi bi-archive text-muted" style="font-size: 40px;"></i>
+                    <h6 class="mt-3 fw-bold text-dark">Belum Ada Tugas</h6>
+                    <p class="small">Pilih tanggal di kalender yang memiliki titik biru untuk melihat riwayat.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal-overlay" id="taskModal" onclick="closeModal()">
+    <div class="custom-modal-card" onclick="event.stopPropagation()">
+        <div id="modalBadge" class="modal-badge">Mudah</div>
+        <div id="modalTitle" class="modal-task-title">Judul Tugas</div>
+        
+        <div class="modal-meta-item">
+            <i class="bi bi-calendar-event"></i> <span>Tenggat: <strong id="modalDeadline"></strong></span>
+        </div>
+
+        <div class="modal-section-title">Catatan / Soal</div>
+        <div id="modalNotes" class="modal-notes-box">Tidak ada catatan tambahan.</div>
+
+        <div id="modalImageSection" style="display:none;">
+            <div class="modal-section-title">Lampiran Gambar</div>
+            <img id="modalImage" src="" class="modal-img-preview" alt="Lampiran Soal">
+        </div>
+
+        <button class="btn-modal-close" onclick="closeModal()">Tutup Detail</button>
+    </div>
+</div>
+
+<script>
+    const completedTasksDB = {}; 
+    let currentDate = new Date(); 
+    let selectedDateStr = null; 
+    let temporaryImgData = ""; // Untuk menampung base64 gambar upload sementara
+
+    function switchTab(tabName, btnElement) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        if (tabName === 'aktif') {
+            document.getElementById('view-aktif').classList.remove('d-none-custom');
+            document.getElementById('view-arsip').classList.add('d-none-custom');
+        } else {
+            document.getElementById('view-aktif').classList.add('d-none-custom');
+            document.getElementById('view-arsip').classList.remove('d-none-custom');
+            renderCalendar(); 
+        }
+    }
+
+    // Handle pemilihan file gambar lokal (Simulasi base64 pratinjau)
+    function handleFileSelect(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                temporaryImgData = e.target.result;
+                document.getElementById('upload-icon').className = "bi bi-check-circle-fill text-success fs-4 mb-2 d-block";
+                document.getElementById('upload-text').innerText = "Gambar Berhasil Ditempel!";
+                document.getElementById('upload-subtext').innerText = file.name;
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleAddTask(event) {
+        event.preventDefault(); 
+        const title = document.getElementById('taskName').value;
+        const deadlineInput = document.getElementById('taskDeadline').value;
+        const difficulty = document.getElementById('taskDifficulty').value;
+        const notes = document.getElementById('taskNotes').value || "Tidak ada catatan.";
+        
+        const dateObj = new Date(deadlineInput);
+        const formattedDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        const formattedTime = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        
+        const now = new Date();
+        const diffTime = Math.abs(dateObj - now);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        let sisaWaktuText = dateObj > now ? `Sisa ${diffDays} Hari` : 'Terlewat';
+
+        const taskHTML = `
+            <div class="task-card ${difficulty} clickable-card" onclick="openTaskDetail(this)"
+                 data-title="${title}"
+                 data-deadline="${formattedDate}, ${formattedTime}"
+                 data-difficulty="${difficulty}"
+                 data-notes="${notes}"
+                 data-image="${temporaryImgData}">
+                <div>
+                    <div class="difficulty-badge" style="text-transform: capitalize;">${difficulty}</div>
+                    <div class="task-title">${title}</div>
+                    <div class="task-meta">
+                        <i class="bi bi-clock"></i> ${formattedDate}, ${formattedTime}
+                        <span class="ms-2 time-left">${sisaWaktuText}</span>
+                    </div>
+                </div>
+                <button class="btn-selesai" onclick="event.stopPropagation(); markAsDone(this)">Selesai <i class="bi bi-check2"></i></button>
+            </div>
+        `;
+
+        document.getElementById('task-list-container').insertAdjacentHTML('afterbegin', taskHTML);
+        document.getElementById('addTaskForm').reset();
+        
+        // Reset status input file upload
+        temporaryImgData = "";
+        document.getElementById('upload-icon').className = "bi bi-image fs-4 text-muted mb-2 d-block";
+        document.getElementById('upload-text').innerText = "Lampirkan Gambar Soal";
+        document.getElementById('upload-subtext').innerText = "Format JPG, PNG (Maks 5MB)";
+    }
+
+    function markAsDone(btnElement) {
+        const card = btnElement.closest('.task-card');
+        card.style.opacity = '0';
+        
+        setTimeout(() => {
+            // Ambil seluruh data meta dari card sebelum dihapus agar tersimpan ke riwayat arsip kalender
+            const title = card.getAttribute('data-title');
+            const difficulty = card.getAttribute('data-difficulty');
+            const notes = card.getAttribute('data-notes');
+            const image = card.getAttribute('data-image');
+
+            card.remove();
+
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            if(!completedTasksDB[dateStr]) completedTasksDB[dateStr] = [];
+            
+            completedTasksDB[dateStr].push({
+                title: title,
+                difficulty: difficulty,
+                notes: notes,
+                image: image,
+                timeStr: today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+            });
+
+            renderCalendar();
+            if(selectedDateStr === dateStr) showArsipDetails(dateStr);
+        }, 300); 
+    }
+
+    // --- POP-UP MODAL ENGINE ---
+    function openTaskDetail(element) {
+        const title = element.getAttribute('data-title');
+        const deadline = element.getAttribute('data-deadline');
+        const difficulty = element.getAttribute('data-difficulty');
+        const notes = element.getAttribute('data-notes');
+        const image = element.getAttribute('data-image');
+
+        // Suntikkan data ke elemen modal
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalDeadline').innerText = deadline;
+        
+        const badge = document.getElementById('modalBadge');
+        badge.innerText = difficulty;
+        badge.className = `modal-badge ${difficulty}`;
+        
+        document.getElementById('modalNotes').innerText = notes ? notes : "Tidak ada catatan.";
+
+        const imgSection = document.getElementById('modalImageSection');
+        if (image && image !== "null" && image !== "") {
+            document.getElementById('modalImage').src = image;
+            imgSection.style.display = "block";
+        } else {
+            imgSection.style.display = "none";
+        }
+
+        document.getElementById('taskModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('taskModal').classList.remove('show');
+    }
+
+    // --- CALENDAR ENGINE ---
+    function renderCalendar() {
+        const monthYearEl = document.getElementById('calendar-month-year');
+        const calendarBody = document.getElementById('calendar-body');
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        monthYearEl.textContent = `${monthNames[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1).getDay(); 
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        calendarBody.innerHTML = '';
+        for (let i = 0; i < firstDay; i++) {
+            calendarBody.innerHTML += `<div class="calendar-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            let classes = 'calendar-day';
+            if (completedTasksDB[dateStr] && completedTasksDB[dateStr].length > 0) classes += ' has-task';
+            if (selectedDateStr === dateStr) classes += ' active';
+
+            calendarBody.innerHTML += `<div class="${classes}" onclick="selectDate('${dateStr}')">${day}</div>`;
+        }
+    }
+
+    function changeMonth(direction) {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        renderCalendar();
+    }
+
+    function selectDate(dateStr) {
+        selectedDateStr = dateStr;
+        renderCalendar();
+        showArsipDetails(dateStr);
+    }
+
+    function showArsipDetails(dateStr) {
+        const container = document.getElementById('arsip-details-container');
+        const titleEl = document.getElementById('arsip-date-title');
+        
+        const [y, m, d] = dateStr.split('-');
+        const dateObj = new Date(y, m-1, d);
+        titleEl.textContent = `Riwayat: ${dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+        const tasks = completedTasksDB[dateStr];
+        if (!tasks || tasks.length === 0) {
+            container.innerHTML = `
+                <div class="empty-arsip">
+                    <i class="bi bi-archive text-muted" style="font-size: 40px;"></i>
+                    <h6 class="mt-3 fw-bold text-dark">Kosong</h6>
+                    <p class="small">Tidak ada riwayat tugas pada tanggal ini.</p>
+                </div>`;
+            return;
+        }
+
+        let html = '';
+        // Di bagian arsip, kartu riwayat juga dibikin "clickable-card" biar bisa dibuka pop-up detail lamanya!
+        tasks.forEach(task => {
+            html += `
+                <div class="arsip-history-card clickable-card" onclick="openTaskDetail(this)"
+                     data-title="${task.title}"
+                     data-deadline="Diselesaikan pada ${task.timeStr}"
+                     data-difficulty="${task.difficulty}"
+                     data-notes="${task.notes}"
+                     data-image="${task.image}">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">Diselesaikan pada: ${task.timeStr}</div>
+                    <h6 class="fw-bold" style="color: var(--text-dark); margin-bottom:0;">${task.title}</h6>
+                    <small class="text-primary" style="font-size:11px; font-weight:600;"><i class="bi bi-eye"></i> Klik untuk detail tugas lama</small>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    renderCalendar();
+</script>
+{% endblock %}

@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Flashcard AI</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/flashcard.css' %}">
+</head>
+<body>
+
+    {% include 'components/sidebar.html' %}
+
+    <div class="main-content">
+
+        <div id="flashcard-header" class="page-header">
+            <div class="header-left">
+                <a href="{% url 'material_detail' material.id %}" class="btn-exit" title="Keluar Sesi">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                <div class="header-title">Latihan: {{ material.title }}</div>
+            </div>
+            <div class="card-counter" id="card-counter">Kartu 1 dari 0</div>
+        </div>
+
+        <div id="flashcard-section" class="flashcard-wrapper">
+
+            <div class="flashcard-container" id="flashcard" onclick="toggleFlip()">
+                <div class="flashcard-inner">
+                    <div class="flashcard-face flashcard-front">
+                        <div class="badge-pill">PERTANYAAN</div>
+                        <div class="card-text" id="frontContent">Memuat...</div>
+                        <div class="hint-text">
+                            <i class="bi bi-arrow-repeat"></i> Klik kartu untuk melihat jawaban
+                        </div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="badge-pill">PENJELASAN</div>
+                        <div class="card-text" id="backContent">Memuat...</div>
+                        <div class="hint-text">
+                            <i class="bi bi-arrow-repeat"></i> Klik kartu untuk membalik
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons" id="action-buttons">
+                <button class="btn-action btn-lupa" onclick="answerCard('lupa')">
+                    <i class="bi bi-x-lg"></i> Lupa
+                </button>
+                <button class="btn-action btn-ingat" onclick="answerCard('ingat')">
+                    <i class="bi bi-check-lg"></i> Ingat
+                </button>
+                <button class="btn-see-result" onclick="showReport()">
+                    Lihat Hasil Latihan <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <div id="report-section" class="report-wrapper">
+
+            <a href="{% url 'material_detail' material.id %}" class="report-back-btn">
+                <i class="bi bi-chevron-left"></i> Laporan Hasil Latihan
+            </a>
+
+            <div class="report-card">
+                <div class="report-card-title">Tingkat Penguasaan Materi</div>
+                <div class="mastery-section">
+
+                    <div class="mastery-left">
+                        <div class="mastery-score" id="score-percentage">0%</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="score-bar"></div>
+                        </div>
+                        <div class="mastery-label">Materi Dikuasai</div>
+                    </div>
+
+                    <div class="mastery-right">
+                        <div class="stat-box">
+                            <div class="stat-value text-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span id="count-ingat">0</span>
+                            </div>
+                            <div class="stat-label">Kartu Ingat</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value text-danger">
+                                <i class="bi bi-x-circle-fill"></i>
+                                <span id="count-lupa">0</span>
+                            </div>
+                            <div class="stat-label">Kartu Lupa</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="review-section-title">
+                <i class="bi bi-arrow-clockwise text-danger"></i> Konsep yang Perlu Diulang
+            </div>
+
+            <div class="review-grid" id="review-list"></div>
+
+            <a href="{% url 'material_detail' material.id %}" class="btn-finish">
+                Kembali ke Beranda Materi
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        const flashcards = {{ flashcards_json|safe }};
+        let currentIndex = 0;
+        let ingatCount = 0;
+        let lupaCount = 0;
+        let konsepLupa = [];
+
+        const cardElement    = document.getElementById('flashcard');
+        const frontEl        = document.getElementById('frontContent');
+        const backEl         = document.getElementById('backContent');
+        const actionButtons  = document.getElementById('action-buttons');
+        const cardCounter    = document.getElementById('card-counter');
+        const flashcardHeader  = document.getElementById('flashcard-header');
+        const flashcardSection = document.getElementById('flashcard-section');
+        const reportSection    = document.getElementById('report-section');
+
+        /* ---- Init ---- */
+        function initApp() {
+            if (flashcards && flashcards.length > 0) {
+                renderCardContent();
+            } else {
+                frontEl.innerText = "Tidak ada flashcard tersedia.";
+                backEl.innerText  = "Silakan generate ulang.";
+                cardCounter.innerText = "Kartu 0 dari 0";
+            }
+        }
+
+        /* ---- Update counter sesuai Figma: "Kartu X dari Y" ---- */
+        function updateCounter() {
+            cardCounter.innerText = `Kartu ${currentIndex + 1} dari ${flashcards.length}`;
+        }
+
+        /* ---- Render isi kartu & reset tombol ke state normal ---- */
+        function renderCardContent() {
+            frontEl.innerText = flashcards[currentIndex].front;
+            backEl.innerText  = flashcards[currentIndex].back;
+            updateCounter();
+            actionButtons.classList.remove('show-finish');
+        }
+
+        /* ---- Flip kartu; jika kartu terakhir + dibalik → tampilkan tombol "Lihat Hasil" ---- */
+        function toggleFlip() {
+            cardElement.classList.toggle('is-flipped');
+
+            const isLastCard = (currentIndex === flashcards.length - 1);
+            const isFlipped  = cardElement.classList.contains('is-flipped');
+
+            if (isLastCard && isFlipped) {
+                actionButtons.classList.add('show-finish');
+            } else {
+                actionButtons.classList.remove('show-finish');
+            }
+        }
+
+        /* ---- Catat jawaban & pindah ke kartu berikutnya ---- */
+        function answerCard(status) {
+            if (status === 'ingat') {
+                ingatCount++;
+            } else {
+                lupaCount++;
+                konsepLupa.push(flashcards[currentIndex]);
+            }
+
+            if (currentIndex < flashcards.length - 1) {
+                currentIndex++;
+
+                // UX: Balikkan dulu ke sisi depan jika masih terbalik
+                if (cardElement.classList.contains('is-flipped')) {
+                    cardElement.classList.remove('is-flipped');
+                    setTimeout(renderCardContent, 320);
+                } else {
+                    renderCardContent();
+                }
+            } else {
+                showReport();
+            }
+        }
+
+        /* ---- Tampilkan laporan hasil latihan ---- */
+        function showReport() {
+            flashcardHeader.style.display  = 'none';
+            flashcardSection.style.display = 'none';
+            reportSection.style.display    = 'block';
+
+            const total      = flashcards.length;
+            const percentage = total > 0 ? Math.round((ingatCount / total) * 100) : 0;
+
+            document.getElementById('score-percentage').innerText = percentage + '%';
+            document.getElementById('count-ingat').innerText = ingatCount;
+            document.getElementById('count-lupa').innerText  = lupaCount;
+
+            // Animasi progress bar setelah render
+            setTimeout(() => {
+                document.getElementById('score-bar').style.width = percentage + '%';
+            }, 100);
+
+            // Warna dinamis berdasarkan nilai
+            const scoreEl   = document.getElementById('score-percentage');
+            const progressEl = document.getElementById('score-bar');
+
+            if (percentage < 60) {
+                scoreEl.style.color = 'var(--danger-red)';
+                progressEl.style.backgroundColor = 'var(--danger-red)';
+            } else {
+                scoreEl.style.color = 'var(--success-green)';
+                progressEl.style.backgroundColor = 'var(--primary-purple)';
+            }
+
+            // Render daftar konsep yang perlu diulang
+            const reviewListEl = document.getElementById('review-list');
+
+            if (konsepLupa.length === 0) {
+                reviewListEl.innerHTML = `
+                    <div class="empty-state">
+                        🎉 Luar biasa! Kamu berhasil mengingat semua konsep dengan sempurna.
+                    </div>`;
+            } else {
+                let html = '';
+                konsepLupa.forEach(item => {
+                    const shortTitle = item.front.length > 40
+                        ? item.front.substring(0, 40) + '...'
+                        : item.front;
+                    html += `
+                        <div class="review-item">
+                            <h6>
+                                <span class="review-dot"></span>
+                                ${shortTitle}
+                            </h6>
+                            <p>${item.back}</p>
+                        </div>`;
+                });
+                reviewListEl.innerHTML = html;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+</body>
+</html>

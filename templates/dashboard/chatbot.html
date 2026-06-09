@@ -1,0 +1,450 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EIO AI ChatBot</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+</head>
+<body>
+    {% csrf_token %}
+
+    <div class="wrapper">
+        <div class="chat-sidebar">
+            <a href="/dashboard/" class="back-link">
+                <i class="bi bi-chevron-left"></i> Dashboard
+            </a>
+
+            <button class="new-chat-btn" onclick="createNewChat()">
+                <i class="bi bi-pencil-square"></i> Chat Baru
+            </button>
+
+            <div class="history-title">Riwayat</div>
+            <div class="history-list" id="historyList"></div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="header-left">
+                    <div class="ai-logo"><i class="bi bi-robot"></i></div>
+                    <div class="header-title">EIO AI</div>
+                </div>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="welcome" id="welcomeBox">
+                    <div class="welcome-icon"><i class="bi bi-robot"></i></div>
+                    <div class="welcome-title">Halo, {{ request.user.username|default:"Pengguna" }} 👋</div>
+                    <div class="welcome-desc">Ada materi yang ingin dibahas hari ini?</div>
+                </div>
+            </div>
+
+            <div class="chat-input-wrapper">
+                <div id="filePreview" class="file-preview">
+                    <img id="imagePreview" src="">
+                    <i class="bi bi-file-earmark-text file-preview-icon" id="fileIconPreview"></i>
+                    <span class="file-name" id="fileNamePreview">filename.pdf</span>
+                    <button class="remove-file-btn" onclick="removeFile()" title="Hapus File">
+                        <i class="bi bi-x-lg" style="font-size: 12px;"></i>
+                    </button>
+                </div>
+
+                <div class="chat-input-box">
+                    <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)">
+                    <button class="clip-btn" onclick="document.getElementById('fileInput').click()" title="Lampirkan File">
+                        <i class="bi bi-paperclip"></i>
+                    </button>
+                    
+                    <input type="text" id="chatInput" class="chat-input" placeholder="Ketik pesan atau lampirkan dokumen..." onkeypress="handleKeyPress(event)">
+                    
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="renameModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" style="font-size: 16px;">Ubah Nama Chat</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="newChatTitleInput" class="form-control form-control-lg bg-light" placeholder="Masukkan judul baru...">
+                    <input type="hidden" id="renameChatId">
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRename()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border-radius: 16px; border: none;">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-3 text-danger" style="font-size: 40px;">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Hapus Chat Ini?</h6>
+                    <p class="text-muted small mb-4">Riwayat obrolan ini akan dihapus permanen.</p>
+                    <input type="hidden" id="deleteChatId">
+                    <div class="d-flex gap-2 w-100">
+                        <button type="button" class="btn btn-light w-50" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn btn-danger w-50" onclick="submitDelete()">Hapus</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Deklarasi Variabel
+        const chatBody = document.getElementById('chatBody');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        let renameModal;
+        let deleteModal;
+        let isCooldown = false;
+        let currentSessionId = null;
+        let isFirstMessage = false;
+        let selectedFile = null;
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = () => { 
+            renameModal = new bootstrap.Modal(document.getElementById('renameModal')); 
+            deleteModal = new bootstrap.Modal(document.getElementById('deleteModal')); 
+            initChat(); 
+        };
+
+        // Fungsi handle pilihan file
+        function handleFileSelect(event) {
+            const file = event.target.files[0]; 
+            if (!file) return; 
+            
+            selectedFile = file;
+            
+            const preview = document.getElementById('filePreview');
+            const imgPreview = document.getElementById('imagePreview');
+            const iconPreview = document.getElementById('fileIconPreview');
+            const fileNamePreview = document.getElementById('fileNamePreview');
+
+            fileNamePreview.textContent = file.name; 
+            preview.style.display = 'flex';
+            
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader(); 
+                reader.onload = (ev) => { 
+                    imgPreview.src = ev.target.result; 
+                    imgPreview.style.display = 'block'; 
+                    iconPreview.style.display = 'none'; 
+                }; 
+                reader.readAsDataURL(file);
+            } else { 
+                imgPreview.style.display = 'none'; 
+                iconPreview.style.display = 'block'; 
+            }
+        }
+
+        // Fungsi hapus file
+        function removeFile() { 
+            selectedFile = null; 
+            document.getElementById('fileInput').value = ''; 
+            document.getElementById('filePreview').style.display = 'none'; 
+        }
+
+        // Load awal data chat
+        async function initChat() { 
+            try { 
+                const res = await fetch("{% url 'get_chat_history' %}"); 
+                const data = await res.json(); 
+                
+                if (data.sessions && data.sessions.length > 0) {
+                    switchChat(data.sessions[0].id); 
+                } else {
+                    createNewChat(); 
+                }
+            } catch (e) {
+                console.log(e);
+            } 
+        }
+
+        // Event enter key
+        function handleKeyPress(e) { 
+            if (e.key === 'Enter') sendMessage(); 
+        }
+
+        // Bikin chat baru
+        async function createNewChat() {
+            try { 
+                const res = await fetch("{% url 'manage_chat_api' %}", { 
+                    method: "POST", 
+                    headers: {
+                        "Content-Type": "application/json", 
+                        "X-CSRFToken": csrfToken
+                    }, 
+                    body: JSON.stringify({ action: 'create' }) 
+                });
+                
+                const data = await res.json(); 
+                currentSessionId = data.id; 
+                isFirstMessage = true; 
+                
+                chatBody.innerHTML = `
+                    <div class="welcome" id="welcomeBox">
+                        <div class="welcome-icon"><i class="bi bi-robot"></i></div>
+                        <div class="welcome-title">Halo, {{ request.user.username|default:'Pengguna' }} 👋</div>
+                        <div class="welcome-desc">Ada materi yang ingin dibahas hari ini?</div>
+                    </div>`; 
+                
+                loadSidebarHistory(); 
+            } catch (e) {
+                console.log(e);
+            }
+        }
+
+        // Memuat riwayat di sidebar
+        async function loadSidebarHistory() {
+            try { 
+                const res = await fetch("{% url 'get_chat_history' %}"); 
+                const data = await res.json();
+                
+                document.getElementById('historyList').innerHTML = data.sessions.map(s => { 
+                    const safeTitle = s.title.replace(/'/g, "\\'"); 
+                    return `
+                        <div class="history-item ${s.id === currentSessionId ? 'active' : ''}" onclick="switchChat(${s.id})">
+                            <div class="history-text">
+                                <i class="bi bi-chat-square-text"></i> 
+                                <span>${s.title}</span>
+                            </div>
+                            <div class="dropdown" onclick="event.stopPropagation()">
+                                <button class="options-btn" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="openRenameModal(event, ${s.id}, '${safeTitle}')">
+                                            <i class="bi bi-pencil me-2 text-muted"></i> Ubah Nama
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="#" onclick="openDeleteModal(event, ${s.id})">
+                                            <i class="bi bi-trash me-2"></i> Hapus
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>` 
+                }).join(''); 
+            } catch (e) {
+                console.log(e);
+            }
+        }
+
+        // Kirim pesan
+        async function sendMessage() {
+            if (isCooldown) return; 
+            
+            const msg = chatInput.value.trim(); 
+            if ((!msg && !selectedFile) || !currentSessionId) return; 
+            
+            isCooldown = true; 
+            chatInput.disabled = true; 
+            sendBtn.style.opacity = '0.5'; 
+            
+            setTimeout(() => { 
+                isCooldown = false; 
+                chatInput.disabled = false; 
+                sendBtn.style.opacity = '1'; 
+                chatInput.focus(); 
+            }, 3000);
+            
+            const welcomeBox = document.getElementById('welcomeBox'); 
+            if (welcomeBox) welcomeBox.style.display = 'none';
+            
+            let disp = msg; 
+            if (selectedFile) disp += disp ? `\n\n[File: ${selectedFile.name}]` : `[File: ${selectedFile.name}]`;
+            
+            appendMessage(disp, 'user'); 
+            
+            const fileToSend = selectedFile; 
+            chatInput.value = ''; 
+            removeFile(); 
+            scrollToBottom();
+            
+            if (isFirstMessage) { 
+                await fetch("{% url 'manage_chat_api' %}", { 
+                    method: "POST", 
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, 
+                    body: JSON.stringify({ action: 'rename', id: currentSessionId, title: msg ? msg.split(' ').slice(0, 3).join(' ') : "Lampiran Dokumen" }) 
+                }); 
+                loadSidebarHistory(); 
+                isFirstMessage = false; 
+            }
+            
+            const loadingId = appendLoadingIndicator(); 
+            scrollToBottom();
+            
+            try { 
+                const formData = new FormData(); 
+                formData.append('action', 'send'); 
+                formData.append('session_id', currentSessionId); 
+                formData.append('message', msg); 
+                if (fileToSend) formData.append('file', fileToSend);
+
+                const res = await fetch("{% url 'manage_chat_api' %}", { 
+                    method: "POST", 
+                    headers: { "X-CSRFToken": csrfToken }, 
+                    body: formData 
+                }); 
+                
+                const data = await res.json(); 
+                removeLoadingIndicator(loadingId); 
+                appendMessage(data.response || "Error", 'ai'); 
+                scrollToBottom(); 
+            } catch (e) { 
+                removeLoadingIndicator(loadingId); 
+                appendMessage("Gagal terhubung.", 'ai'); 
+            }
+        }
+
+        // Rename Chat
+        function openRenameModal(event, id, oldTitle) { 
+            event.preventDefault(); 
+            event.stopPropagation(); 
+            document.getElementById('renameChatId').value = id; 
+            document.getElementById('newChatTitleInput').value = oldTitle; 
+            renameModal.show(); 
+        }
+
+        async function submitRename() { 
+            const id = document.getElementById('renameChatId').value;
+            const newTitle = document.getElementById('newChatTitleInput').value.trim(); 
+            if (newTitle) { 
+                await fetch("{% url 'manage_chat_api' %}", { 
+                    method: "POST", 
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, 
+                    body: JSON.stringify({ action: 'rename', id: id, title: newTitle }) 
+                }); 
+                loadSidebarHistory(); 
+                renameModal.hide(); 
+            } 
+        }
+
+        // Delete Chat
+        function openDeleteModal(event, id) { 
+            event.preventDefault(); 
+            event.stopPropagation(); 
+            document.getElementById('deleteChatId').value = id; 
+            deleteModal.show(); 
+        }
+
+        async function submitDelete() { 
+            const id = document.getElementById('deleteChatId').value; 
+            await fetch("{% url 'manage_chat_api' %}", { 
+                method: "POST", 
+                headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, 
+                body: JSON.stringify({ action: 'delete', id: id }) 
+            }); 
+            deleteModal.hide(); 
+            
+            if (id == currentSessionId) {
+                initChat(); 
+            } else {
+                loadSidebarHistory();
+            }
+        }
+
+        // Ganti Ruang Chat
+        async function switchChat(id) { 
+            currentSessionId = id; 
+            loadSidebarHistory(); 
+            chatBody.innerHTML = ''; 
+            
+            const loadingId = appendLoadingIndicator(); 
+            
+            try { 
+                const res = await fetch("{% url 'manage_chat_api' %}", { 
+                    method: "POST", 
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, 
+                    body: JSON.stringify({ action: 'load', id: id }) 
+                }); 
+                
+                const data = await res.json(); 
+                removeLoadingIndicator(loadingId); 
+                
+                if (data.status === 'success') { 
+                    if (data.messages.length === 0) { 
+                        chatBody.innerHTML = `
+                            <div class="welcome" id="welcomeBox">
+                                <div class="welcome-icon"><i class="bi bi-robot"></i></div>
+                                <div class="welcome-title">Halo, {{ request.user.username|default:'Pengguna' }} 👋</div>
+                                <div class="welcome-desc">Ada materi yang ingin dibahas hari ini?</div>
+                            </div>`; 
+                        isFirstMessage = true; 
+                    } else { 
+                        isFirstMessage = false; 
+                        data.messages.forEach(m => appendMessage(m.text, m.sender)); 
+                    } 
+                    scrollToBottom(); 
+                } 
+            } catch (e) { 
+                removeLoadingIndicator(loadingId); 
+            } 
+        }
+
+        // Helper Functions (Nambahin text chat)
+        function appendMessage(txt, sdr) { 
+            const row = document.createElement('div'); 
+            row.classList.add('message-row'); 
+            if (sdr === 'user') row.classList.add('user'); 
+            
+            const msg = document.createElement('div'); 
+            msg.classList.add('message', sdr); 
+            msg.innerText = txt; 
+            
+            row.appendChild(msg); 
+            chatBody.appendChild(row); 
+        }
+
+        function appendLoadingIndicator() { 
+            const id = 'l_' + Date.now();
+            const row = document.createElement('div'); 
+            row.classList.add('message-row'); 
+            row.id = id; 
+            
+            const msg = document.createElement('div'); 
+            msg.classList.add('message', 'ai'); 
+            msg.innerHTML = `<i>EIO AI mengetik...</i>`; 
+            
+            row.appendChild(msg); 
+            chatBody.appendChild(row); 
+            return id; 
+        }
+
+        function removeLoadingIndicator(id) { 
+            const ind = document.getElementById(id); 
+            if (ind) ind.remove(); 
+        }
+
+        function scrollToBottom() { 
+            chatBody.scrollTop = chatBody.scrollHeight; 
+        }
+    </script>
+</body>
+</html>

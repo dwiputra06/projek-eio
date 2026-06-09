@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Hasil Latihan AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: #EEF2FF;
+        }
+        .main-content {
+            margin-left: 220px;
+            padding: 24px;
+        }
+        .wrapper {
+            width: 100%;
+        }
+        .title {
+            margin-bottom: 10px;
+            color: #202442;
+            font-size: 42px;
+            font-weight: 700;
+        }
+        .subtitle {
+            margin-bottom: 24px;
+            color: #7D84A2;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .top-action {
+            margin-bottom: 22px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            height: 50px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .back-btn {
+            background: white;
+            color: #5B3DF5;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.05);
+        }
+        .retry-btn {
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            color: white;
+            box-shadow: 0 12px 28px rgba(91,61,245,0.22);
+        }
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+        .result-card {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+            padding: 28px;
+            background: white;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.05);
+        }
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            font-weight: 700;
+            background: white;
+            border: 8px solid #E2E8F0;
+            transition: border-color 0.3s, color 0.3s;
+        }
+        .result-info {
+            flex: 1;
+            min-width: 280px;
+        }
+        .result-badge {
+            width: max-content;
+            margin-bottom: 14px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #F2EEFF;
+            color: #5B3DF5;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .result-title {
+            margin-bottom: 10px;
+            color: #202442;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .result-desc {
+            max-width: 500px;
+            color: #7B819F;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            width: 120px;
+            padding: 18px 16px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .stat-green { background: #ECFFF6; }
+        .stat-red { background: #FFF1F1; }
+        .stat-purple { background: #F4F3FF; }
+        
+        .stat-number {
+            margin-bottom: 6px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #202442;
+        }
+        .analysis-card {
+            margin-bottom: 28px;
+            padding: 28px;
+            background: linear-gradient(135deg, #5B3DF5, #7B61FF);
+            border-radius: 24px;
+            color: white;
+            box-shadow: 0 16px 34px rgba(91,61,245,0.2);
+        }
+        .analysis-top {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .analysis-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .analysis-title {
+            font-size: 26px;
+            font-weight: 700;
+        }
+        .analysis-text {
+            color: #ECE8FF;
+            font-size: 14px;
+            line-height: 1.9;
+            white-space: pre-line;
+        }
+        .section-title {
+            margin-bottom: 24px;
+            color: #202442;
+            font-size: 30px;
+            font-weight: 700;
+        }
+        .review-card {
+            margin-bottom: 20px;
+            padding: 24px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.04);
+        }
+        .review-top {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .question-number {
+            padding: 8px 14px;
+            background: #EEF2FF;
+            border-radius: 10px;
+            color: #6C7394;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-correct {
+            padding: 8px 14px;
+            background: #E4FFF3;
+            border-radius: 10px;
+            color: #10A56F;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-wrong {
+            padding: 8px 14px;
+            background: #FFE5E5;
+            border-radius: 10px;
+            color: #E53935;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-essay {
+            padding: 8px 14px;
+            background: #FFF5E6;
+            border-radius: 10px;
+            color: #D97706;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .question {
+            margin-bottom: 22px;
+            color: #202442;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.7;
+        }
+        .answer-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .answer-box {
+            flex: 1;
+            min-width: 240px;
+            padding: 18px;
+            border-radius: 18px;
+        }
+        .wrong { background: #FFF1F1; border: 1px solid #FFD8D8; }
+        .correct { background: #ECFFF6; border: 1px solid #C6F4DD; }
+        .essay-box { background: #FAF9F6; border: 1px solid #EAE6DF; }
+        
+        .answer-label {
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .wrong .answer-label { color: #E53935; }
+        .correct .answer-label { color: #10A56F; }
+        .essay-box .answer-label { color: #B45309; }
+        
+        .answer-text {
+            color: #202442;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        @media(max-width:1200px){
+            .main-content { margin-left:0; padding:20px; }
+            .result-card { flex-direction:column; align-items:flex-start; }
+            .stats { width:100%; }
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content">
+        <div class="wrapper">
+            <h1 class="title">Laporan Hasil Latihan</h1>
+            <p class="subtitle">AI telah menyelesaikan analisis jawabanmu dan memberikan evaluasi mendalam berdasarkan hasil yang telah kamu kerjakan.</p>
+
+            <div class="top-action">
+                <a href="{% url 'material_detail' id=material_id|default:0 %}" class="action-btn back-btn" id="backMaterialBtn">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Materi
+                </a>
+                <a class="action-btn retry-btn" onclick="retryQuiz(event)">
+                    <i class="bi bi-arrow-repeat"></i> Ulangi Latihan
+                </a>
+            </div>
+
+            {% if quiz_format == "essay" %}
+            <div class="result-card">
+                <div class="score-circle" id="essayScoreCircle" style="border-color: {% if score >= 80 %}#15C98B{% elif score >= 60 %}#F59E0B{% else %}#F04444{% endif %}; color: {% if score >= 80 %}#15C98B{% elif score >= 60 %}#F59E0B{% else %}#F04444{% endif %};">
+                    {{ score }}%
+                </div>
+                <div class="result-info">
+                    <div class="result-badge">
+                        <i class="bi bi-stars"></i> AI Essay Grader
+                    </div>
+                    <div class="result-title">
+                        {% if score >= 80 %}Excellent Analytical Skills!{% elif score >= 60 %}Good Comprehension!{% else %}Need More Practice!{% endif %}
+                    </div>
+                    <div class="result-desc">Ujian Essay kamu dinilai langsung menggunakan AI dengan membaca akurasi konten, argumen, dan kesesuaian teori.</div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat stat-purple" style="width: 150px;">
+                        <div class="stat-number" style="color:#5B3DF5">{{ essay_reviews|length }}</div>
+                        <div class="stat-label">TOTAL SOAL</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <div class="analysis-top">
+                    <div class="analysis-icon"><i class="bi bi-cpu-fill"></i></div>
+                    <div class="analysis-title">Feedback AI Global</div>
+                </div>
+                <div class="analysis-text">{{ global_feedback }}</div>
+            </div>
+
+            <div class="review-card mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-sliders text-primary fs-5"></i>
+                    <h5 class="m-0 fw-bold text-dark" style="font-size: 18px;">Mau Tantangan Baru? Skenariokan Soal Kustom via AI</h5>
+                </div>
+                <p class="text-muted small mb-3">Masukkan jumlah soal esai baru secara bebas yang ingin dibuat instan oleh AI dari materi ini.</p>
+                
+                <form action="{% url 'generate_baru_essay' material_id|default:0 %}" method="POST" class="row g-3 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-auto d-flex align-items-center gap-2">
+                        <label for="total_essay" class="fw-bold text-secondary text-nowrap" style="font-size: 13px;">Jumlah Soal:</label>
+                        <input type="number" name="total" id="total_essay" class="form-control bg-light" 
+                               min="1" max="50" value="5" placeholder="Misal: 7" required
+                               style="border-radius: 10px; font-size: 14px; max-width: 110px; text-align: center;">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="action-btn retry-btn m-0" style="height: 42px; border-radius: 10px;">
+                            <i class="bi bi-cpu"></i> Generate Soal Baru Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <h2 class="section-title">Detail Pembahasan Uraian</h2>
+            
+            {% for item in essay_reviews %}
+            <div class="review-card">
+                <div class="review-top">
+                    <div class="question-number">Soal {{ forloop.counter }}</div>
+                    <div class="badge-essay">
+                        <i class="bi bi-bookmark-star-fill"></i> Nilai Nomor Ini: {{ item.score }}/100
+                    </div>
+                </div>
+                <div class="question">{{ item.question }}</div>
+                
+                <div class="answer-row">
+                    <div class="answer-box {% if item.score >= 70 %}correct{% else %}wrong{% endif %}">
+                        <div class="answer-label">Jawaban Kamu</div>
+                        <div class="answer-text">{{ item.user_answer }}</div>
+                    </div>
+                    <div class="answer-box correct">
+                        <div class="answer-label">Kunci Jawaban Referensi</div>
+                        <div class="answer-text">{{ item.key_answer }}</div>
+                    </div>
+                </div>
+                <div class="answer-box essay-box mt-3">
+                    <div class="answer-label"><i class="bi bi-chat-left-dots-fill"></i> Catatan Koreksi AI Perbaikan:</div>
+                    <div class="answer-text" style="font-style: italic; color: #555;">{{ item.feedback }}</div>
+                </div>
+            </div>
+            {% endfor %}
+
+
+            {% elif quiz_format == "flashcard" %}
+            <div class="result-card align-items-center">
+                <div class="result-info">
+                    <div class="stat-label mb-2 text-secondary fw-bold" style="font-size: 14px;">Tingkat Penguasaan Materi</div>
+                    <div class="d-flex align-items-center gap-4 flex-wrap">
+                        <div id="flashcardScoreText" style="font-size: 56px; font-weight: 700; color: #10A56F;">
+                            {{ score|default:"0" }}%
+                        </div>
+                        <div class="flex-grow-1" style="min-width: 250px;">
+                            <div class="progress" style="height: 12px; border-radius: 999px; background: #E2E8F0;">
+                                <div id="flashcardProgressBar" class="progress-bar" role="progressbar" 
+                                     style="width: {{ score|default:0 }}%; background: #5B3DF5; border-radius: 999px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats ms-xl-auto d-flex gap-3">
+                    <div class="stat stat-green d-flex flex-column align-items-center justify-content-center" style="width: 130px; height: 90px; border: 1px solid #C6F4DD; border-radius: 16px;">
+                        <div class="stat-number" id="flashcardIngatText" style="color:#10A56F; font-size: 28px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-check-lg"></i> <span>{{ ingat_count|default:"0" }}</span>
+                        </div>
+                        <div class="stat-label text-muted" style="font-size: 10px; font-weight: 600;">WAKTU INGAT</div>
+                    </div>
+                    <div class="stat stat-red d-flex flex-column align-items-center justify-content-center" style="width: 130px; height: 90px; border: 1px solid #FFD8D8; border-radius: 16px;">
+                        <div class="stat-number" id="flashcardLupaText" style="color:#E53935; font-size: 28px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-x-lg"></i> <span>{{ lupa_count|default:"0" }}</span>
+                        </div>
+                        <div class="stat-label text-muted" style="font-size: 10px; font-weight: 600;">WAKTU LUPA</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="review-card mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-sliders text-primary fs-5"></i>
+                    <h5 class="m-0 fw-bold text-dark" style="font-size: 18px;">Mau Tantangan Baru? Skenariokan Flashcard Kustom via AI</h5>
+                </div>
+                <p class="text-muted small mb-3">Masukkan jumlah flashcard baru secara bebas yang ingin dibuat instan oleh AI dari materi ini.</p>
+                
+                <form action="{% url 'generate_baru_flashcard' material_id|default:0 %}" method="POST" class="row g-3 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-auto d-flex align-items-center gap-2">
+                        <label for="total_flashcard" class="fw-bold text-secondary text-nowrap" style="font-size: 13px;">Jumlah Kartu:</label>
+                        <input type="number" name="total" id="total_flashcard" class="form-control bg-light" 
+                               min="1" max="50" value="5" placeholder="Misal: 10" required
+                               style="border-radius: 10px; font-size: 14px; max-width: 110px; text-align: center;">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="action-btn retry-btn m-0" style="height: 42px; border-radius: 10px;">
+                            <i class="bi bi-cpu"></i> Generate Flashcard Baru
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3" style="font-size: 16px;">
+                    <i class="bi bi-arrow-clockwise text-secondary"></i> Konsep yang Perlu Diulang
+                </h5>
+                
+                <div id="flashcardReviewContainer">
+                    {% if lupa_cards %}
+                        {% for card in lupa_cards %}
+                        <div class="review-card p-4 mb-3" style="border-radius: 16px; border: 1px solid #FFE5E5; background: #FFFBFB;">
+                            <div class="question fw-bold mb-2" style="color: #E53935; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                                <span style="width: 6px; height: 6px; background: #E53935; border-radius: 50%; display: inline-block;"></span>
+                                {{ card.question }}
+                            </div>
+                            <div class="answer-text text-secondary" style="font-size: 14px; padding-left: 14px; line-height: 1.6;">
+                                {{ card.answer }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div id="flashcardSuccessBox" class="review-card text-center py-4 text-success fw-medium" style="border-radius: 16px; background: white; font-size: 14px;">
+                            🎉 Luar biasa! Kamu berhasil mengingat semua konsep.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'material_detail' id=material_id|default:0 %}" class="action-btn retry-btn w-100 justify-content-center m-0" style="height: 54px; border-radius: 14px; font-size: 15px;">
+                    Kembali ke Beranda Materi
+                </a>
+            </div>
+
+
+            {% else %}
+            <div class="result-card">
+                <div class="score-circle" id="scorePercent">0%</div>
+                <div class="result-info">
+                    <div class="result-badge">
+                        <i class="bi bi-stars"></i> AI Quiz Evaluation
+                    </div>
+                    <div class="result-title" id="resultTitle">Good Attempt</div>
+                    <div class="result-desc">Kamu sudah menyelesaikan kuis AI dan melihat hasil pemahamanmu berdasarkan materi pembelajaran.</div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat stat-green">
+                        <div class="stat-number" id="correctText" style="color:#15C98B">0</div>
+                        <div class="stat-label">BENAR</div>
+                    </div>
+                    <div class="stat stat-red">
+                        <div class="stat-number" id="wrongText" style="color:#F04444">0</div>
+                        <div class="stat-label">SALAH</div>
+                    </div>
+                    <div class="stat stat-purple">
+                        <div class="stat-number" id="timeText" style="color:#5B3DF5">00:00</div>
+                        <div class="stat-label">WAKTU</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <div class="analysis-top">
+                    <div class="analysis-icon"><i class="bi bi-cpu-fill"></i></div>
+                    <div class="analysis-title">AI Analysis</div>
+                </div>
+                <div class="analysis-text" id="analysisText"></div>
+            </div>
+
+            <div class="review-card mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-sliders text-primary fs-5"></i>
+                    <h5 class="m-0 fw-bold text-dark" style="font-size: 18px;">Mau Tantangan Baru? Skenariokan Kuis Kustom via AI</h5>
+                </div>
+                <p class="text-muted small mb-3">Masukkan jumlah soal pilihan ganda baru secara bebas yang ingin dibuat instan oleh AI dari materi ini.</p>
+                
+                <form action="{% url 'generate_baru_quiz' material_id|default:0 %}" method="POST" class="row g-3 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-auto d-flex align-items-center gap-2">
+                        <label for="total_pg" class="fw-bold text-secondary text-nowrap" style="font-size: 13px;">Jumlah Soal:</label>
+                        <input type="number" name="total" id="total_pg" class="form-control bg-light" 
+                               min="1" max="50" value="5" placeholder="Misal: 10" required
+                               style="border-radius: 10px; font-size: 14px; max-width: 110px; text-align: center;">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="action-btn retry-btn m-0" style="height: 42px; border-radius: 10px;">
+                            <i class="bi bi-cpu"></i> Generate Kuis Baru
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <h2 class="section-title">Detail Pembahasan</h2>
+            <div id="reviewContainer"></div>
+
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        /* 1. MANAGEMENT ID MATERIAL */
+        let materialId = "{{ material_id|default:'' }}".trim();
+        if(!materialId || materialId === 'None' || materialId === ''){
+            materialId = localStorage.getItem('materialId') || '';
+        } else {
+            localStorage.setItem('materialId', materialId);
+        }
+
+        /* 2. DYNAMIC BACK ROUTING */
+        const backBtn = document.getElementById('backMaterialBtn');
+        if(backBtn) {
+            backBtn.href = materialId ? `/dashboard/material/${materialId}/` : '/dashboard/';
+        }
+
+        /* 3. LOGIC MULTIPLE CHOICE */
+        {% if quiz_format != "essay" and quiz_format != "flashcard" %}
+        const score = parseInt(localStorage.getItem('quizScore')) || 0;
+        const answers = JSON.parse(localStorage.getItem('quizAnswers') || '[]');
+        const remainTime = parseInt(localStorage.getItem('quizTime')) || 0;
+        const duration = parseInt(localStorage.getItem('quizDuration')) || 0;
+
+        let quizzes = [];
+        try {
+            // PERBAIKAN: Parsing JSON kuis langsung dari context Backend agar sinkron
+            quizzes = {{ quiz_data_json|default:"[]"|safe }};
+            if (!Array.isArray(quizzes) || quizzes.length === 0) {
+                console.warn("Array kuis kosong, menggunakan fallback...");
+                quizzes = JSON.parse(localStorage.getItem('quizData') || '[]');
+            }
+        } catch(e) {
+            console.warn("Fallback ke localStorage.", e);
+            quizzes = JSON.parse(localStorage.getItem('quizData') || '[]');
+        }
+
+        const total = quizzes.length;
+        const wrong = total >= score ? total - score : 0;
+        const percent = total > 0 ? Math.round((score / total) * 100) : 0;
+
+        document.getElementById('scorePercent').innerText = percent + '%';
+        document.getElementById('correctText').innerText = score;
+        document.getElementById('wrongText').innerText = wrong;
+
+        const circleBorder = document.getElementById('scorePercent');
+        if(percent >= 80) {
+            circleBorder.style.borderColor = '#15C98B'; circleBorder.style.color = '#15C98B';
+        } else if(percent >= 60) {
+            circleBorder.style.borderColor = '#F59E0B'; circleBorder.style.color = '#F59E0B';
+        } else {
+            circleBorder.style.borderColor = '#F04444'; circleBorder.style.color = '#F04444';
+        }
+
+        const usedTime = (duration > 0 && duration - remainTime > 0) ? duration - remainTime : 0;
+        const minutes = Math.floor(usedTime / 60);
+        const seconds = usedTime % 60;
+        document.getElementById('timeText').innerText = `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+
+        const reviewContainer = document.getElementById('reviewContainer');
+        if(quizzes.length === 0){
+            reviewContainer.innerHTML = `<div class="review-card text-center text-muted"><i class="bi bi-exclamation-triangle-fill d-block mb-2" style="font-size:32px; color:#F59E0B;"></i>Tidak ada data review kuis aktif.</div>`;
+        } else {
+            quizzes.forEach((quiz, index) => {
+                const userAnswer = answers[index] || '';
+                const correctAnswer = quiz.answer || '';
+                const optionMap = { A: quiz.options?.[0] || '-', B: quiz.options?.[1] || '-', C: quiz.options?.[2] || '-', D: quiz.options?.[3] || '-' };
+                const userAnswerText = optionMap[userAnswer] || 'Belum Dijawab';
+                const correctAnswerText = optionMap[correctAnswer] || '-';
+                const isCorrect = String(userAnswer).trim().toUpperCase() === String(correctAnswer).trim().toUpperCase();
+
+                const div = document.createElement('div');
+                div.classList.add('review-card');
+                div.innerHTML = `
+                    <div class="review-top">
+                        <div class="question-number">Soal ${index + 1}</div>
+                        <div class="${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? 'Benar' : 'Salah'}</div>
+                    </div>
+                    <div class="question">${quiz.question || '-'}</div>
+                    <div class="answer-row">
+                        <div class="answer-box ${isCorrect ? 'correct' : 'wrong'}">
+                            <div class="answer-label">Jawaban Kamu</div>
+                            <div class="answer-text">${userAnswerText}</div>
+                        </div>
+                        ${!isCorrect ? `<div class="answer-box correct"><div class="answer-label">Jawaban Benar</div><div class="answer-text">${correctAnswerText}</div></div>` : ''}
+                    </div>
+                `;
+                reviewContainer.appendChild(div);
+            });
+        }
+        {% endif %}
+
+        /* 4. LOGIC FLASHCARD FALLBACK */
+        {% if quiz_format == "flashcard" %}
+        const fcIngat = parseInt(localStorage.getItem('flashcardIngat')) || 0;
+        const fcLupa = parseInt(localStorage.getItem('flashcardLupa')) || 0;
+        const fcTotal = fcIngat + fcLupa;
+        const fcPercent = fcTotal > 0 ? Math.round((fcIngat / fcTotal) * 100) : 0;
+
+        if (fcTotal > 0) {
+            document.getElementById('flashcardScoreText').innerText = fcPercent + '%';
+            document.getElementById('flashcardProgressBar').style.width = fcPercent + '%';
+            document.querySelector('#flashcardIngatText span').innerText = fcIngat;
+            document.querySelector('#flashcardLupaText span').innerText = fcLupa;
+
+            const fcLupaList = JSON.parse(localStorage.getItem('flashcardLupaList') || '[]');
+            const container = document.getElementById('flashcardReviewContainer');
+            if (fcLupaList.length > 0) {
+                container.innerHTML = '';
+                fcLupaList.forEach(card => {
+                    container.innerHTML += `
+                        <div class="review-card p-4 mb-3" style="border-radius: 16px; border: 1px solid #FFE5E5; background: #FFFBFB;">
+                            <div class="question fw-bold mb-2" style="color: #E53935; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                                <span style="width: 6px; height: 6px; background: #E53935; border-radius: 50%; display: inline-block;"></span>
+                                ${card.question || card.front}
+                            </div>
+                            <div class="answer-text text-secondary" style="font-size: 14px; padding-left: 14px; line-height: 1.6;">
+                                ${card.answer || card.back}
+                            </div>
+                        </div>`;
+                });
+            } else {
+                container.innerHTML = `<div class="review-card text-center py-4 text-success fw-medium" style="border-radius: 16px; background: white; font-size: 14px;">🎉 Luar biasa! Kamu berhasil mengingat semua konsep.</div>`;
+            }
+        }
+        {% endif %}
+
+        /* 5. LOGIC ESSAY CLEANUP (MASALAH 2 BERES) */
+        {% if quiz_format == "essay" %}
+        // Hapus sisa LocalStorage essay karena data sudah sukses masuk database Django
+        localStorage.removeItem('essayAnswers');
+        localStorage.removeItem('essayTime');
+        {% endif %}
+
+        /* 6. SYSTEM RETRY */
+        function retryQuiz(event) {
+            if (event) event.preventDefault();
+            
+            localStorage.removeItem('quizAnswers');
+            localStorage.removeItem('quizScore');
+            localStorage.removeItem('quizTime');
+            localStorage.removeItem('quizData');
+            localStorage.removeItem('flashcardIngat');
+            localStorage.removeItem('flashcardLupa');
+            localStorage.removeItem('flashcardLupaList');
+            localStorage.removeItem('essayAnswers'); // Bersihkan sisa jawaban essay saat retry kuis baru
+            localStorage.removeItem('essayTime');    // Bersihkan sisa timer essay saat retry kuis baru
+            
+            if (!materialId) { window.location.href = '/dashboard/'; return; }
+
+            const format = "{{ quiz_format }}";
+            
+            if (format === 'flashcard') {
+                window.location.href = `/dashboard/material/${materialId}/flashcard/`;
+            } else {
+                window.location.href = `/dashboard/material/${materialId}/generate-quiz/`;
+            }
+        }
+    </script>
+</body>
+</html>

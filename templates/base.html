@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EIO</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f4f7fe;
+            overflow-x: hidden;
+        }
+
+        /* MAIN CONTENT - Disesuaikan dengan lebar sidebar kamu (220px) */
+        .main-content {
+            margin-left: 220px;
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 992px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'components/sidebar.html' %}
+
+    <div class="main-content">
+        
+        <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <!-- Tombol sidebar HP tetap dibiarkan di luar block biar aman -->
+            <button class="btn d-lg-none p-0 border-0" onclick="toggleSidebar()">
+            <i class="bi bi-list fs-3" style="color: #202442;"></i>
+            </button>
+        
+        <!-- Bungkus ucapan Welcome -->
+        {% block welcome_text %}
+        <h4 class="mb-0" style="color: #202442; font-weight: 700;">Welcome Back 👋</h4>
+        {% endblock %}
+    </div>
+
+    <!-- Bungkus nama User -->
+    {% block welcome_user %}
+    <div style="color: #202442;">
+        <strong>{{ request.user.username|default:"Putra" }}</strong>
+    </div>
+    {% endblock %}
+</div>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebarMenu');
+            sidebar.classList.toggle('show');
+        }
+
+        // Menutup sidebar jika mengklik di luar area saat di layar kecil
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebarMenu');
+            const toggleBtn = document.querySelector('.d-lg-none');
+            
+            if (sidebar && toggleBtn && window.innerWidth <= 992) {
+                if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

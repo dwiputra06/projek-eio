@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pembelajaran</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+</head>
+<body>
+    {% include 'components/sidebar.html' %}
+
+    <div class="main-content">
+        <div class="top-bar">
+            <a href="{% url 'dashboard' %}" class="back-btn">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div class="page-title">Detail Pembelajaran</div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-title">{{ material.title }}</div>
+            <div class="hero-info">
+                <div class="hero-badge">
+                    <i class="bi bi-file-earmark-text"></i> {{ material.file_type }}
+                </div>
+                <div class="hero-badge">
+                    <i class="bi bi-calendar-event"></i> {{ material.created_at|date:"M d, Y" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card-box">
+                <div class="card-title">Ringkasan AI</div>
+                <div class="summary-text">{{ ai_summary|safe }}</div>
+            </div>
+
+            <div class="card-box">
+                <div class="card-title">Uji Pemahamanmu!</div>
+                <div class="desc">
+                    Pilih format latihan sesuai gaya belajarmu berdasarkan materi yang sudah dianalisis AI.
+                </div>
+
+                <div class="mini-info">
+                    <div class="mini-item">
+                        <i class="bi bi-clock-history"></i> 
+                        <span id="duration-info">Estimasi pengerjaan sekitar 10 menit</span>
+                    </div>
+                    <div class="mini-item">
+                        <i class="bi bi-journal-check"></i> 
+                        <span id="format-info">Soal pilihan ganda otomatis dibuat AI</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'generate_quiz' material.id %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah Soal</label>
+                        <input type="number" name="total" value="5" min="1" max="20" class="form-control">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Durasi Latihan</label>
+                        <div style="display:flex; gap:12px;">
+                            <input type="number" name="duration" min="1" value="10" required class="form-control" style="height:50px; border-radius:14px;">
+                            <select name="duration_type" class="form-select" style="max-width:140px; border-radius:14px;">
+                                <option value="minute">Menit</option>
+                                <option value="second">Detik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Format Latihan</label>
+                        <select name="format" id="formatSelect" class="form-select">
+                            <option value="multiple_choice">Pilihan Ganda</option>
+                            <option value="flashcard">Flashcard</option>
+                            <option value="essay">Essay (Koreksi Otomatis AI)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="generate-btn">
+                        <i class="bi bi-stars"></i> Generate Kuis
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formatSelect = document.getElementById('formatSelect');
+        const formatInfo = document.getElementById('format-info');
+        const submitBtn = document.getElementById('submitBtn');
+
+        formatSelect.addEventListener('change', function() {
+            if (this.value === 'essay') {
+                formatInfo.textContent = "Soal Uraian/Essay dengan koreksi & review mendalam dari AI";
+                submitBtn.innerHTML = '<i class="bi bi-pencil-square"></i> Mulai Ujian Essay';
+            } else if (this.value === 'flashcard') {
+                formatInfo.textContent = "Kartu hafalan interaktif untuk mengingat poin penting";
+                submitBtn.innerHTML = '<i class="bi bi-layer-forward"></i> Buka Flashcard';
+            } else {
+                formatInfo.textContent = "Soal pilihan ganda otomatis dibuat AI";
+                submitBtn.innerHTML = '<i class="bi bi-stars"></i> Generate Kuis';
+            }
+        });
+    </script>
+</body>
+</html>

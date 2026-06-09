@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz AI - Essay</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/essay.css' %}">
+</head>
+<body>
+
+    {% include 'components/sidebar.html' %}
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">Quiz AI - Essay</div>
+            <div class="timer-box">
+                <i class="bi bi-clock-fill"></i>
+                <span id="timer">00:00</span>
+            </div>
+        </div>
+
+        <div class="question-navigation">
+            {% for quiz in ai_quiz %}
+                <button class="question-indicator {% if forloop.first %}active{% endif %}" onclick="showQuestion({{ forloop.counter0 }})">
+                    {{ forloop.counter }}
+                </button>
+            {% endfor %}
+        </div>
+
+        <form id="essayForm" action="{% url 'submit_essay' material_id %}" method="POST">
+            {% csrf_token %}
+            
+            <input type="hidden" name="total_questions" value="{{ ai_quiz|length }}">
+            
+            {% for quiz in ai_quiz %}
+                <div class="question-card" {% if not forloop.first %}style="display:none"{% endif %}>
+                    <div class="question-number">Soal Essay {{ forloop.counter }}</div>
+                    <div class="question-text">{{ quiz.question }}</div>
+                    
+                    <input type="hidden" name="question_{{ forloop.counter0 }}" value="{{ quiz.question }}">
+                    <input type="hidden" name="key_answer_{{ forloop.counter0 }}" value="{{ quiz.answer }}">
+                    
+                    <textarea 
+                        name="answer_{{ forloop.counter0 }}" 
+                        class="essay-textarea answer-input" 
+                        data-question="{{ forloop.counter0 }}" 
+                        placeholder="Ketik jawabanmu di sini..."></textarea>
+                </div>
+            {% endfor %}
+        </form>
+
+        <div class="bottom-bar">
+            <button class="action-btn prev-btn" onclick="prevQuestion()">
+                <i class="bi bi-arrow-left"></i> Sebelumnya
+            </button>
+            <div style="display:flex; gap:16px;">
+                <button class="action-btn next-btn" onclick="nextQuestion()">
+                    Selanjutnya <i class="bi bi-arrow-right"></i>
+                </button>
+                <button class="action-btn finish-btn" onclick="openFinishModal()">
+                    <i class="bi bi-check-circle-fill"></i> Selesaikan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="finishModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <div class="modal-title">Selesaikan Essay?</div>
+                        <div class="modal-desc">Pastikan semua soal sudah dijawab dengan jelas sebelum dikumpulkan.</div>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-title">Sudah Dijawab</div>
+                            <div class="stat-number green" id="answeredCount">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-title">Belum Dijawab</div>
+                            <div class="stat-number red" id="unansweredCount">0</div>
+                        </div>
+                    </div>
+                    <div class="warning-box" id="warningBox">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Masih ada soal yang kosong atau belum dijawab!
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="action-btn prev-btn" data-bs-dismiss="modal">Batal</button>
+                    <button class="action-btn finish-btn" id="finishBtn" onclick="submitEssayForm()">Ya, Kumpulkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* DETEKSI NAVIGATION TYPE */
+        const navEntries = performance.getEntriesByType("navigation");
+        const navType = navEntries.length > 0 ? navEntries[0].type : 'navigate';
+        const isReload = navType === 'reload';
+        const isBackForward = navType === 'back_forward';
+
+        const duration = Number("{{ duration }}") || 1800; // Default 30 menit untuk essay
+
+        /* ELEMENTS */
+        const questions = document.querySelectorAll('.question-card');
+        const indicators = document.querySelectorAll('.question-indicator');
+        const textareas = document.querySelectorAll('.answer-input');
+
+        /* WARNING REFRESH */
+        function preventAccidentalRefresh(e){
+            e.preventDefault();
+            e.returnValue = '';
+        }
+        window.addEventListener('beforeunload', preventAccidentalRefresh);
+
+        /* HANYA HAPUS DATA JIKA BUKAN REFRESH (KUIS BARU) */
+        if (!isReload && !isBackForward) {
+            localStorage.removeItem('essayAnswers');
+            localStorage.removeItem('essayTime');
+        }
+
+        /* RESTORE JAWABAN (AUTOSAVE KE TEXTAREA) */
+        window.addEventListener('load', function(){
+            const savedAnswers = localStorage.getItem('essayAnswers');
+            if(savedAnswers){
+                const answers = JSON.parse(savedAnswers);
+                textareas.forEach((textarea, index) => {
+                    if(answers[index]){
+                        textarea.value = answers[index];
+                        if(answers[index].trim() !== ''){
+                            indicators[index].classList.add('answered');
+                        }
+                    }
+                });
+            }
+        });
+
+        /* SAVE LIVE PROGRESS SETIAP KALI NGETIK */
+        function saveLiveProgress(){
+            const currentAnswers = [];
+            textareas.forEach(textarea => {
+                currentAnswers.push(textarea.value);
+            });
+            localStorage.setItem('essayAnswers', JSON.stringify(currentAnswers));
+        }
+
+        /* EVENT LISTENER UNTUK TEXTAREA */
+        textareas.forEach(textarea => {
+            textarea.addEventListener('input', function(){
+                const questionIndex = this.dataset.question;
+                // Kalau ada isinya (bukan cuma spasi), tandai indicator hijau
+                if(this.value.trim() !== ''){
+                    indicators[questionIndex].classList.add('answered');
+                } else {
+                    indicators[questionIndex].classList.remove('answered');
+                }
+                saveLiveProgress();
+            });
+        });
+
+        /* NAVIGATION */
+        let currentQuestion = 0;
+        function showQuestion(index){
+            currentQuestion = index;
+            questions.forEach(q => q.style.display = 'none');
+            questions[index].style.display = 'block';
+            indicators.forEach(ind => ind.classList.remove('active'));
+            indicators[index].classList.add('active');
+        }
+
+        function nextQuestion(){
+            if(currentQuestion < questions.length - 1){
+                showQuestion(currentQuestion + 1);
+            }
+        }
+
+        function prevQuestion(){
+            if(currentQuestion > 0){
+                showQuestion(currentQuestion - 1);
+            }
+        }
+
+        /* TIMER */
+        let timeLeft;
+        if((isReload || isBackForward) && localStorage.getItem('essayTime')){
+            timeLeft = parseInt(localStorage.getItem('essayTime'));
+        } else {
+            timeLeft = duration;
+        }
+
+        const timerElement = document.getElementById('timer');
+        function updateTimer(){
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            timerElement.innerHTML = minutes + ':' + seconds;
+            localStorage.setItem('essayTime', timeLeft);
+
+            if(timeLeft <= 0){
+                clearInterval(timer);
+                submitEssayForm(true); // Auto submit kalau waktu habis
+            }
+            timeLeft--;
+        }
+
+        updateTimer();
+        const timer = setInterval(updateTimer, 1000);
+
+        /* MODAL LOGIC JAWABAN KOSONG */
+        const finishModal = new bootstrap.Modal(document.getElementById('finishModal'));
+        function openFinishModal(){
+            let unanswered = 0;
+            let answered = 0;
+
+            textareas.forEach(textarea => {
+                if(textarea.value.trim() === ''){
+                    unanswered++;
+                } else {
+                    answered++;
+                }
+            });
+
+            document.getElementById('answeredCount').innerHTML = answered;
+            document.getElementById('unansweredCount').innerHTML = unanswered;
+
+            const finishBtn = document.getElementById('finishBtn');
+            const warningBox = document.getElementById('warningBox');
+
+            if(unanswered > 0){
+                warningBox.style.display = 'flex';
+                finishBtn.disabled = true;
+                finishBtn.style.opacity = '0.5';
+                finishBtn.style.cursor = 'not-allowed';
+            } else {
+                warningBox.style.display = 'none';
+                finishBtn.disabled = false;
+                finishBtn.style.opacity = '1';
+                finishBtn.style.cursor = 'pointer';
+            }
+            finishModal.show();
+        }
+
+        /* SUBMIT FORM KE DJANGO */
+        function submitEssayForm(autoSubmit = false){
+            // Lepas alert peringatan reload
+            window.removeEventListener('beforeunload', preventAccidentalRefresh);
+            clearInterval(timer);
+            
+            // PERBAIKAN 2: Data LocalStorage TIDAK dihapus di sini.
+            // Dibiarkan aman supaya kalau internet putus waktu submit, data bisa direstore.
+            // Penghapusan LocalStorage hanya dilakukan di halaman "Result" (hasil kuis).
+            
+            // Lakukan submit form
+            document.getElementById('essayForm').submit();
+        }
+    </script>
+</body>
+</html>
